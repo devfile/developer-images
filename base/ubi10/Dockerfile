@@ -9,6 +9,7 @@ LABEL maintainer="Red Hat, Inc."
 LABEL com.redhat.component="devfile-base-container"
 LABEL name="devfile/base-developer-image"
 LABEL version="ubi10"
+LABEL test="true"
 
 #label for EULA
 LABEL com.redhat.license_terms="https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI"
