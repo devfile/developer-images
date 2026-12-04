@@ -225,6 +225,9 @@ RUN set -e; \
     rm -f /tmp/kubedock.tar.gz
 COPY --chown=0:0 kubedock_setup.sh /usr/local/bin/kubedock_setup
 
+# podman >= 5 ignores ~/.config/containers/storage.conf unless explicitly pointed at
+ENV CONTAINERS_STORAGE_CONF=/home/user/.config/containers/storage.conf
+
 # Configure Podman wrapper
 ENV PODMAN_WRAPPER_PATH=/usr/bin/podman.wrapper
 ENV ORIGINAL_PODMAN_PATH=/usr/bin/podman.orig
