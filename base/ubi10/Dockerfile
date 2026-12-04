@@ -207,7 +207,7 @@ RUN touch /etc/subgid /etc/subuid  && \
     echo user:10000:65536 > /etc/subgid
 
 # Adjust storage.conf to enable Fuse storage.
-RUN sed -i -e 's|^#mount_program|mount_program|g' -e '/additionalimage.*/a "/var/lib/shared",' /usr/share/containers/storage.conf
+RUN sed -i -e 's|^#mount_program|mount_program|g' -e 's|^# *additionalimagestores *= .*|additionalimagestores = ["/var/lib/shared"]|' /usr/share/containers/storage.conf
 RUN mkdir -p /var/lib/shared/overlay-images /var/lib/shared/overlay-layers; \
     touch /var/lib/shared/overlay-images/images.lock; \
     touch /var/lib/shared/overlay-layers/layers.lock
@@ -246,6 +246,9 @@ RUN set -e; \
     fi; \
     rm -f /tmp/kubedock.tar.gz
 COPY --chown=0:0 kubedock_setup.sh /usr/local/bin/kubedock_setup
+
+# podman >= 5 ignores ~/.config/containers/storage.conf unless explicitly pointed at
+ENV CONTAINERS_STORAGE_CONF=/home/user/.config/containers/storage.conf
 
 # Configure Podman wrapper
 ENV PODMAN_WRAPPER_PATH=/usr/bin/podman.wrapper
