@@ -58,6 +58,9 @@ if [ ! -d "${HOME}/.config/containers" ]; then
   else
     (echo '[storage]';echo 'driver = "vfs"') > "${HOME}"/.config/containers/storage.conf
   fi
+  # A previously failed run may have seeded the podman sqlite database with a
+  # different graph driver, which takes precedence over storage.conf (podman >= 5).
+  rm -rf "${HOME}/.local/share/containers/storage"
 fi
 
 # Setup $PS1 for a consistent and reasonable prompt

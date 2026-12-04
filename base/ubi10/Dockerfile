@@ -207,7 +207,7 @@ RUN touch /etc/subgid /etc/subuid  && \
     echo user:10000:65536 > /etc/subgid
 
 # Adjust storage.conf to enable Fuse storage.
-RUN sed -i -e 's|^#mount_program|mount_program|g' -e '/additionalimage.*/a "/var/lib/shared",' /usr/share/containers/storage.conf
+RUN sed -i -e 's|^#mount_program|mount_program|g' -e 's|^# *additionalimagestores *= .*|additionalimagestores = ["/var/lib/shared"]|' /usr/share/containers/storage.conf
 RUN mkdir -p /var/lib/shared/overlay-images /var/lib/shared/overlay-layers; \
     touch /var/lib/shared/overlay-images/images.lock; \
     touch /var/lib/shared/overlay-layers/layers.lock
