@@ -200,12 +200,9 @@ ENV PHP_DEFAULT_INCLUDE_PATH=/usr/share/pear \
     HTTPD_VAR_PATH=/var
 
 # .NET
+# Cleanup added
 ENV DOTNET_RPM_VERSION=10.0
-RUN dnf install -y --refresh --best \
-        dotnet-hostfxr-${DOTNET_RPM_VERSION} \
-        dotnet-runtime-${DOTNET_RPM_VERSION} \
-        aspnetcore-runtime-${DOTNET_RPM_VERSION} \
-        dotnet-sdk-${DOTNET_RPM_VERSION} && \
+RUN dnf install -y --refresh --best dotnet-hostfxr-${DOTNET_RPM_VERSION} dotnet-runtime-${DOTNET_RPM_VERSION} dotnet-sdk-${DOTNET_RPM_VERSION} && \
     dnf clean all && \
     rm -rf /var/cache/dnf
 
