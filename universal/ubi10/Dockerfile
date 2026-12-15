@@ -200,9 +200,13 @@ ENV PHP_DEFAULT_INCLUDE_PATH=/usr/share/pear \
     HTTPD_VAR_PATH=/var
 
 # .NET
-# Cleanup added
+# Minimum fixed package versions for CVE-2026-133297 (RHSA-2026:112620).
 ENV DOTNET_RPM_VERSION=10.0
-RUN dnf install -y dotnet-hostfxr-${DOTNET_RPM_VERSION} dotnet-runtime-${DOTNET_RPM_VERSION} dotnet-sdk-${DOTNET_RPM_VERSION} && \
+RUN dnf install -y --refresh \
+        "dotnet-hostfxr-${DOTNET_RPM_VERSION} >= 10.0.16-1.el10_3" \
+        "dotnet-runtime-${DOTNET_RPM_VERSION} >= 10.0.16-1.el10_3" \
+        "aspnetcore-runtime-${DOTNET_RPM_VERSION} >= 10.0.16-1.el10_3" \
+        "dotnet-sdk-${DOTNET_RPM_VERSION} >= 10.0.116-1.el10_3" && \
     dnf clean all && \
     rm -rf /var/cache/dnf
 
