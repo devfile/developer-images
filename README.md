@@ -155,7 +155,7 @@ docker run -ti --rm quay.io/devfile/universal-developer-image:ubi9-latest bash
 | `go`                |`go 1.22.5`                          |
 | `gopls`             |`golang.org/x/tools/gopls v0.16.2`   |
 |--------.NET---------|-------------------------------------|
-| `dotnet`            |`dotnet-sdk-8.0`                     |
+| `dotnet`            |`dotnet-sdk-10.0`                    |
 |------PYTHON---------|-------------------------------------|
 | `python`            |`python3.11`                         |
 | `setuptools`        |`python3.11-setuptools`              |
