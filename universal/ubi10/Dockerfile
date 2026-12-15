@@ -201,11 +201,11 @@ ENV PHP_DEFAULT_INCLUDE_PATH=/usr/share/pear \
 
 # .NET
 ENV DOTNET_RPM_VERSION=10.0
-RUN dnf install -y --refresh \
-        "dotnet-hostfxr-${DOTNET_RPM_VERSION} >= 10.0.16-1.el10_3" \
-        "dotnet-runtime-${DOTNET_RPM_VERSION} >= 10.0.16-1.el10_3" \
-        "aspnetcore-runtime-${DOTNET_RPM_VERSION} >= 10.0.16-1.el10_3" \
-        "dotnet-sdk-${DOTNET_RPM_VERSION} >= 10.0.116-1.el10_3" && \
+RUN dnf install -y --refresh --best \
+        dotnet-hostfxr-${DOTNET_RPM_VERSION} \
+        dotnet-runtime-${DOTNET_RPM_VERSION} \
+        aspnetcore-runtime-${DOTNET_RPM_VERSION} \
+        dotnet-sdk-${DOTNET_RPM_VERSION} && \
     dnf clean all && \
     rm -rf /var/cache/dnf
 
