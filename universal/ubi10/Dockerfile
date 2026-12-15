@@ -200,7 +200,6 @@ ENV PHP_DEFAULT_INCLUDE_PATH=/usr/share/pear \
     HTTPD_VAR_PATH=/var
 
 # .NET
-# Minimum fixed package versions for CVE-2026-133297 (RHSA-2026:112620).
 ENV DOTNET_RPM_VERSION=10.0
 RUN dnf install -y --refresh \
         "dotnet-hostfxr-${DOTNET_RPM_VERSION} >= 10.0.16-1.el10_3" \
