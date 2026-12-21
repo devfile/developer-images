@@ -105,34 +105,52 @@ if [ "${HOST_USERS}" == "false" ]; then
   # For the mapping, podman refers to the /etc/sub*id files.
   # For more details, see:
   # - https://man7.org/linux/man-pages/man5/subuid.5.html
-  # So if the user ID exceeds 65535, it cannot be mapped if only UIDs/GIDs from 0-65535 are available.
+  # So if the user ID exceeds the size of the user namespace, it cannot be mapped.
   # If that's the case, podman commands would fail.
 
-  # Even though the range can be extended using configuration, we can rely on the fact that there are at least 65536 user IDs available in the user namespace.
+  # The number of UIDs/GIDs in the pod's user namespace is at least 65536, but it can be extended
+  # using the kubelet configuration (`userNamespaces.idsPerPod`).
   # See for more details:
   # - https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/#kubelet-config-k8s-io-v1beta1-UserNamespaces
+  # So the actual size of the ID range is read from /proc/self/uid_map and /proc/self/gid_map.
+  # Falls back to 65536 if the map can't be read.
 
-  # To ensure the provided user ID stays within this range, `runAsUser` in the Pod spec should be set to a value below 65536.
+  # To ensure the provided user ID stays within this range, `runAsUser` in the Pod spec should be set to a value
+  # below the size of the user namespace (65536 by default).
   # In OpenShift, the Container Security Context Constraint (SCC) should be created accordingly.
   if whoami &> /dev/null; then
     echo "User information: $(id)"
 
     USER_ID=$(id -u)
-    if [ ${USER_ID} -lt 65536 ]; then
-      USER_NAME=$(whoami)
-      START_ID=$(( ${USER_ID} + 1 ))
-      COUNT=$(( 65536 - ${START_ID} ))
-      IDS_RANGE="${USER_NAME}:${START_ID}:${COUNT}"
+    USER_NAME=$(whoami)
+    START_ID=$(( USER_ID + 1 ))
 
-      if [ -w /etc/subuid ]; then
-        echo "${IDS_RANGE}" > /etc/subuid
-        echo "/etc/subuid updated"
+    # Prints the size of the contiguous ID range, starting from 0, that is mapped in the given /proc/self/*id_map file.
+    # Falls back to 65536 if the map can't be read or if it maps the full ID range,
+    # which means the process is NOT running in a user namespace (see the uid_map examples above).
+    id_map_size() {
+      local size
+      size=$(sort -n -k1,1 "$1" 2>/dev/null | awk 'BEGIN { end = 0 } { if ($1 <= end && $1 + $3 > end) end = $1 + $3 } END { print end }')
+      if [[ "${size}" =~ ^[0-9]+$ ]] && [ "${size}" -gt 0 ] && [ "${size}" -lt 4294967295 ]; then
+        echo "${size}"
+      else
+        echo 65536
       fi
-      if [ -w /etc/subgid ]; then
-        echo "${IDS_RANGE}" > /etc/subgid
-        echo "/etc/subgid updated"
+    }
+
+    update_sub_ids_file() {
+      local file="$1"
+      local size="$2"
+      if [ "${START_ID}" -lt "${size}" ] && [ -w "${file}" ]; then
+        echo "${USER_NAME}:${START_ID}:$(( size - START_ID ))" > "${file}"
+        echo "${file} updated: $(cat "${file}")"
+      else
+        echo "WARNING: ${file} not updated (UID ${USER_ID}, user namespace size ${size}), nested podman may fail"
       fi
-    fi
+    }
+
+    update_sub_ids_file /etc/subuid "$(id_map_size /proc/self/uid_map)"
+    update_sub_ids_file /etc/subgid "$(id_map_size /proc/self/gid_map)"
   fi
 fi
 
