@@ -141,6 +141,8 @@ if [ "${HOST_USERS}" == "false" ]; then
       if [ "${START_ID}" -lt "${size}" ] && [ -w "${file}" ]; then
         echo "${USER_NAME}:${START_ID}:$(( size - START_ID ))" > "${file}"
         echo "${file} updated: $(cat "${file}")"
+      else
+        echo "WARNING: ${file} not updated (UID ${USER_ID}, user namespace size ${size}), nested podman may fail"
       fi
     }
 
