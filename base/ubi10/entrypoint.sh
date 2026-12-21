@@ -126,10 +126,12 @@ if [ "${HOST_USERS}" == "false" ]; then
     START_ID=$(( USER_ID + 1 ))
 
     # Prints the size of the contiguous ID range, starting from 0, that is mapped in the given /proc/self/*id_map file.
+    # Falls back to 65536 if the map can't be read or if it maps the full ID range,
+    # which means the process is NOT running in a user namespace (see the uid_map examples above).
     id_map_size() {
       local size
       size=$(sort -n -k1,1 "$1" 2>/dev/null | awk 'BEGIN { end = 0 } { if ($1 <= end && $1 + $3 > end) end = $1 + $3 } END { print end }')
-      if [[ "${size}" =~ ^[0-9]+$ ]] && [ "${size}" -gt 0 ]; then
+      if [[ "${size}" =~ ^[0-9]+$ ]] && [ "${size}" -gt 0 ] && [ "${size}" -lt 4294967295 ]; then
         echo "${size}"
       else
         echo 65536
