@@ -640,6 +640,44 @@ curl -fsSL "${HERDR_URL}" -o /usr/local/bin/herdr
 chmod +x /usr/local/bin/herdr
 EOF
 
+## opencode
+# See release page for details https://github.com/anomalyco/opencode/releases/tag/v2.6.7
+RUN <<'EOF'
+set -euf -o pipefail
+
+case "$TARGETARCH" in
+    amd64)
+        OPENCODE_ARCH="x64"
+        ;;
+    arm64)
+        OPENCODE_ARCH="arm64"
+        ;;
+    *)
+        echo "Skipping opencode install for unsupported architecture: $TARGETARCH"
+        exit 0
+        ;;
+esac
+
+TEMP_DIR="$(mktemp -d)"
+cd "${TEMP_DIR}"
+
+OPENCODE_VERSION="2.6.7"
+OPENCODE_TGZ="opencode-linux-${OPENCODE_ARCH}.tar.gz"
+OPENCODE_TGZ_URL="https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}/${OPENCODE_TGZ}"
+OPENCODE_CHECKSUMS_URL="https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}/SHA256SUMS"
+
+curl -sSLO "${OPENCODE_TGZ_URL}"
+curl -sSLO "${OPENCODE_CHECKSUMS_URL}"
+sha256sum --ignore-missing -c SHA256SUMS 2>&1 | grep OK
+
+tar -xz --no-same-owner -f "${OPENCODE_TGZ}"
+install -m 755 opencode /usr/local/bin/opencode
+opencode --version
+
+cd /
+rm -rf "${TEMP_DIR}"
+EOF
+
 RUN <<EOF
 oc completion bash > /usr/share/bash-completion/completions/oc
 tkn completion bash > /usr/share/bash-completion/completions/tkn
